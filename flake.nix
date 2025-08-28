@@ -104,8 +104,10 @@
       runScript = pkgs.writeScript "xilinx-${product}-runner" ((runScriptPrefix {}) + ''
         if [[ -d $INSTALL_DIR/${product}/$VERSION ]]; then
           $INSTALL_DIR/${product}/$VERSION/bin/${name} "$@"
+        elif [[ -d $INSTALL_DIR/$VERSION/${product} ]]; then
+          $INSTALL_DIR/$VERSION/${product}/bin/${name} "$@"
         else
-          echo It seems ${product} isn\'t installed because '$INSTALL_DIR/${product}/$VERSION' doesn\'t exist. Follow >&2
+          echo It seems ${product} isn\'t installed because neither '$INSTALL_DIR/${product}/$VERSION' nor '$INSTALL_DIR/$VERSION/${product}' exist. Follow >&2
           echo the instructions in the README of nix-xilinx and make sure ${product} is selected during the >&2
           echo installation wizard. If it\'s supposed to be installed, check that your \~/.config/xilinx/nix.sh >&2
           echo have a correct '$VERSION' variable set in it - check that the '$VERSION' directory actually exists. >&2
