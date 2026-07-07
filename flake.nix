@@ -33,6 +33,8 @@
         "xilinx"
       ;
     in ''
+      export LD_LIBRARY_PATH=/run/opengl-driver/lib:/run/opengl-driver-32/lib:/usr/lib:/usr/lib32
+      export _JAVA_AWT_WM_NONREPARENTING=1
       # Search for an imperative declaration of the installation directory of ${toolName}
       if [[ -f ~/.config/xilinx/nix.sh ]]; then
         source ~/.config/xilinx/nix.sh
