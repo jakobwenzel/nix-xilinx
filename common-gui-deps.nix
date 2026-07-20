@@ -17,6 +17,8 @@ pkgs:
     destination = "/etc/issue";
   })
   libuuid
+  pixman
+  libpng
   zlib
   lsb-release
   stdenv.cc.cc
