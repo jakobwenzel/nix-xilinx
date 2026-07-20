@@ -16,6 +16,11 @@ pkgs:
     '';
     destination = "/etc/issue";
   })
+  expat
+  alsa-lib
+  libGL
+  e2fsprogs
+  libgpg-error
   zlib
   lsb-release
   stdenv.cc.cc
