@@ -16,6 +16,7 @@ pkgs:
     '';
     destination = "/etc/issue";
   })
+  libuuid
   zlib
   lsb-release
   stdenv.cc.cc
