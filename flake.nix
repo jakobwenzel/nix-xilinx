@@ -181,6 +181,33 @@
       ============================
       EOF
     '';
+    # Alternative to createXilinxPkg for environments where buildFHSEnv can't
+    # work, but we have nix-ld available
+    nixLdLibs = pkgs.buildEnv {
+      name = "xilinx-nix-ld-libs";
+      paths = map pkgs.lib.getLib (guiTargetPkgs pkgs);
+      pathsToLink = ["/lib"];
+      ignoreCollisions = true;
+    };
+    createXilinxNixLdPkg = {product, meta}: let
+      name = pkgs.lib.strings.toLower product;
+    in (pkgs.writeShellScriptBin name ''
+      export NIX_LD_LIBRARY_PATH="${nixLdLibs}/lib:/run/opengl-driver/lib''${NIX_LD_LIBRARY_PATH:+:$NIX_LD_LIBRARY_PATH}"
+      export _JAVA_AWT_WM_NONREPARENTING=1
+      # Same imperative installation description as the FHS packages use.
+      if [[ -f ~/.config/xilinx/nix.sh ]]; then
+        source ~/.config/xilinx/nix.sh
+      fi
+      if [[ -d $INSTALL_DIR/${product}/$VERSION ]]; then
+        exec "$INSTALL_DIR/${product}/$VERSION/bin/${name}" "$@"
+      elif [[ -d $INSTALL_DIR/$VERSION/${product} ]]; then
+        exec "$INSTALL_DIR/$VERSION/${product}/bin/${name}" "$@"
+      else
+        echo "nix-xilinx: error: neither '$INSTALL_DIR/${product}/$VERSION' nor '$INSTALL_DIR/$VERSION/${product}' exist." >&2
+        echo "nix-xilinx: check INSTALL_DIR and VERSION in ~/.config/xilinx/nix.sh" >&2
+        exit 1
+      fi
+    '') // {inherit meta;};
   in {
     packages.x86_64-linux.xilinx-shell = pkgs.buildFHSEnv {
       name = "xilinx-shell";
@@ -272,10 +299,18 @@
         description = "A Xilinx toolbox for MATLAB and Simulink for DSP Design";
       };
     };
+    packages.x86_64-linux.vivado-nix-ld = createXilinxNixLdPkg {
+      product = "Vivado";
+      meta = metaCommon // {
+        homepage = "https://www.xilinx.com/products/design-tools/vivado.html";
+        description = "Vivado launcher using nix-ld instead of an FHS env (no bwrap needed)";
+      };
+    };
     overlay = final: prev: {
       inherit (self.packages.x86_64-linux)
         xilinx-shell
         vivado
+        vivado-nix-ld
         vitis
         vitis_hls
         model_composer
