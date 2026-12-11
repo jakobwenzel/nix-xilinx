@@ -38,7 +38,6 @@ pkgs:
   glib
   # For string.h, see https://gitlab.com/doronbehar/nix-xilinx/-/issues/4
   glibc.dev
-  gtk2
   gtk3
   libxcrypt-legacy
   # For fetching project templates when creating projects
