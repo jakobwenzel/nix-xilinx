@@ -24,14 +24,13 @@ pkgs:
   stdenv.cc.cc
   ncurses5
   ncurses6
-  xorg.libXext
-  xorg.libX11
-  xorg.libXrender
-  xorg.libXtst
-  xorg.libXi
-  xorg.libXft
-  xorg.libxcb
-  xorg.libxcb
+  libxext
+  libx11
+  libxrender
+  libxtst
+  libxi
+  libxft
+  libxcb
   # common requirements
   freetype
   fontconfig
